@@ -1,6 +1,8 @@
 
 using LibraryManagementSystem.Mappers;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileSystemGlobbing.Internal.Patterns;
 
 namespace LibraryManagementSystem
 {
@@ -14,7 +16,9 @@ namespace LibraryManagementSystem
 
             // Add services to the container.
 
-            builder.Services.AddControllers();
+
+         
+            builder.Services.AddControllersWithViews();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddAutoMapper(cfg => cfg.AddProfile<MappingConfig>());
 
@@ -23,6 +27,7 @@ namespace LibraryManagementSystem
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
             builder.Services.AddScoped<Repository.IBookRepository, Repository.BookRepository>();
             builder.Services.AddScoped<Services.IBookServices, Services.BookServices>();
+            
 
             var app = builder.Build();
 
@@ -35,11 +40,18 @@ namespace LibraryManagementSystem
             }
 
             app.UseHttpsRedirection();
+            app.UseRouting();
+
 
             app.UseAuthorization();
 
+            app.MapControllerRoute(
+                name: "default",
+                pattern: "{controller=Home}/{action=Index}/{id?}"
+            );
 
             app.MapControllers();
+            
 
             app.Run();
         }

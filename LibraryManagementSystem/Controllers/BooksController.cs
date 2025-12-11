@@ -62,5 +62,29 @@ namespace LibraryManagementSystem.Controllers
             return Ok("Book deleted successfully.");
         }
 
+        [HttpPost("upload")]
+        public async Task<IActionResult> UploadFile([FromForm] UploadFileDTO uploadFileDTO)
+        {
+            if (uploadFileDTO.File == null)
+                return BadRequest("No File Selected!");
+
+            var uploadsFolder = Path.Combine("wwwroot", "Uploads");
+
+            Directory.CreateDirectory(uploadsFolder);
+
+            var file = uploadFileDTO.File;
+
+            var path = Path.Combine(uploadsFolder,file.FileName);
+
+            using (var stream = new FileStream(path, FileMode.Create))
+            {
+                await uploadFileDTO.File.CopyToAsync(stream);
+            }
+
+            return Ok("File Uploaded");
+
+
+        }
+
     }
 }
